@@ -1,20 +1,33 @@
 # Status
 
-- **Current milestone:** M2 (next and previous)
-- **Last done:** M1 — parsing for POSIX, Vixie, and Quartz (2026-12-04).
-- **Next step:** M2 — `next(after:in:)` and `previous(before:in:)` + lazy upcoming sequence.
+- **Current milestone:** M3 (daylight saving time)
+- **Last done:** M2 — next/previous and upcoming sequence (2026-12-04).
+- **Next step:** M3 — DST rules, tested in zones with spring-forward/fall-back at
+  different hours (America/New_York, Europe/London, Australia/Lord_Howe 30-min shift,
+  and one no-DST zone). Write `docs/DST.md`.
 - **Blocked on:** nothing.
 
-## M1 evidence
+## M2 evidence
 
-`scripts/check.sh` passes locally (build + 31 tests). `Tests/CronTests/ParserTests.swift`
-(30 tests) covers every M1 rule, valid and invalid: the three dialects, month/weekday
-names, ranges, lists, steps, `*` and `?`, Sunday as 0 or 7 (normalized), the Vixie
-dom/dow OR rule (a field is restricted iff not a bare `*`), Quartz's one-must-be-`?`
-rule, and errors that name the field index and character position. The conformance
-harness now uses the throwing initializer, so the 8 croniter cases in croniter's own
-6/7-field seconds/year format are recorded as expected failures (parse-level) instead
-of crashing the test process.
+`scripts/check.sh` passes locally (build + 44 tests). `next(after:in:)`,
+`previous(before:in:)`, and the lazy `upcoming(after:in:count:)` sequence are
+implemented in `Sources/Cron/NextPrevious.swift`. Matching is wall-clock in the
+caller's time zone; day matching follows the dialect's dom/dow rule (Vixie OR rule,
+decision 0002). Within a day, matching hours/minutes are precomputed and sorted, so
+long gaps are jumped over; an impossible date (e.g. Feb 30) throws
+`CronError.noMatchingTime` instead of looping. `next` is strictly after, `previous`
+strictly before (a candidate minute M qualifies for `previous` iff `M:00 < before`,
+so the base's own minute counts when it has nonzero seconds). `Tests/CronTests/
+NextPreviousTests.swift` (13 tests) covers basic next/previous, strictness, the
+dom/dow OR rule, fail-fast on impossible dates, the upcoming sequence, and a
+non-UTC time zone.
+
+Conformance: all 41 Vixie-applicable croniter cases now pass and were removed from
+`expected-failures.txt` (it shrank 73 → 31). The 31 remaining are non-applicable:
+8 are croniter's own 6/7-field seconds/year format (not 5-field Vixie) and 23 use
+Quartz-only syntax (`L`, `W`, `#`, or `?` in a 5-field context) the Vixie dialect
+does not parse. The harness enforces the list: it fails if a listed case starts
+passing or an unlisted case fails.
 
 ## Needs the Maintainer
 
@@ -29,3 +42,7 @@ of crashing the test process.
 - 2026-12-04: M1 done — parser for POSIX/Vixie/Quartz (dialects explicit, never
   guessed), 30 unit tests, and the conformance harness fixed to use the throwing
   initializer. `check.sh` passes locally (31 tests).
+- 2026-12-04: M2 done — `next`/`previous`/`upcoming` (wall-clock, dom/dow OR rule,
+  fail-fast on impossible dates), 13 unit tests, and `expected-failures.txt` shrunk
+  73 → 31 (all 41 Vixie-applicable croniter cases pass). `check.sh` passes locally
+  (44 tests).
