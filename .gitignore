@@ -1,0 +1,13 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+*.xcodeproj
+DerivedData/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store

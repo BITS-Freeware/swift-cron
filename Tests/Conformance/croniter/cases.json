@@ -1,0 +1,586 @@
+[
+  {
+    "id": "test_bug1",
+    "expression": "5 0 */2 * *",
+    "base": "2012-02-24T00:00:00",
+    "direction": "prev",
+    "expected": "2012-02-23T00:05:00",
+    "source": "test_croniter.py::test_bug1"
+  },
+  {
+    "id": "test_bug2",
+    "expression": "0 * * 3 *",
+    "base": "2012-01-01T00:00:00",
+    "direction": "next",
+    "expected": "2012-03-01T00:00:00",
+    "source": "test_croniter.py::test_bug2"
+  },
+  {
+    "id": "test_bug3",
+    "expression": "00 03 16,30 * *",
+    "base": "2013-03-01T12:17:34",
+    "direction": "next",
+    "expected": "2013-03-16T03:00:00",
+    "source": "test_croniter.py::test_bug3"
+  },
+  {
+    "id": "test_bug57",
+    "expression": "0 4/6 * * *",
+    "base": "2012-02-24T00:00:00",
+    "direction": "next",
+    "expected": "2012-02-24T04:00:00",
+    "source": "test_croniter.py::test_bug57"
+  },
+  {
+    "id": "test_bug_62_leap",
+    "expression": "15 22 29 2 *",
+    "base": "2024-02-29T00:00:00",
+    "direction": "prev",
+    "expected": "2020-02-29T22:15:00",
+    "source": "test_croniter.py::test_bug_62_leap"
+  },
+  {
+    "id": "test_day",
+    "expression": "0 0 */3 * *",
+    "base": "2010-02-24T12:09:00",
+    "direction": "next",
+    "expected": "2010-02-25T00:00:00",
+    "source": "test_croniter.py::test_day"
+  },
+  {
+    "id": "test_day2",
+    "expression": "* * 29 2 *",
+    "base": "2024-02-28T00:00:00",
+    "direction": "prev",
+    "expected": "2020-02-29T23:59:00",
+    "source": "test_croniter.py::test_day2"
+  },
+  {
+    "id": "test_dst_daily",
+    "expression": "7 0 * * *",
+    "base": "2025-03-30T00:00:00",
+    "direction": "next",
+    "expected": "2025-03-30T00:07:00",
+    "source": "test_croniter.py::test_dst_daily"
+  },
+  {
+    "id": "test_dst_gap_shift_is_not_a_fire_time",
+    "expression": "0 * * * *",
+    "base": "2019-10-06T01:43:00",
+    "direction": "next",
+    "expected": "2019-10-06T02:00:00",
+    "source": "test_croniter.py::test_dst_gap_shift_is_not_a_fire_time"
+  },
+  {
+    "id": "test_dst_hourly",
+    "expression": "7 * * * *",
+    "base": "2025-03-30T00:00:00",
+    "direction": "next",
+    "expected": "2025-03-30T00:07:00",
+    "source": "test_croniter.py::test_dst_hourly"
+  },
+  {
+    "id": "test_dst_issue90_st31ny",
+    "expression": "1 2 * * *",
+    "base": "2020-03-29T01:59:55",
+    "direction": "prev",
+    "expected": "2020-03-28T02:01:00",
+    "source": "test_croniter.py::test_dst_issue90_st31ny"
+  },
+  {
+    "id": "test_dst_iter",
+    "expression": "0 0 * * *",
+    "base": "2022-03-25T00:00:00",
+    "direction": "next",
+    "expected": "2022-03-26T00:00:00",
+    "source": "test_croniter.py::test_dst_iter"
+  },
+  {
+    "id": "test_exactly_the_same_minute",
+    "expression": "30 7,12,17 * * *",
+    "base": "2018-03-05T12:30:50",
+    "direction": "prev",
+    "expected": "2018-03-05T12:30:00",
+    "source": "test_croniter.py::test_exactly_the_same_minute"
+  },
+  {
+    "id": "test_first_of_march",
+    "expression": "0 0 */10 * *",
+    "base": "2025-02-22T00:00:00",
+    "direction": "next",
+    "expected": "2025-03-01T00:00:00",
+    "source": "test_croniter.py::test_first_of_march"
+  },
+  {
+    "id": "test_get_current",
+    "expression": "* * * * *",
+    "base": "2012-09-25T11:24:00",
+    "direction": "next",
+    "expected": "2012-09-25T11:25:00",
+    "source": "test_croniter.py::test_get_current"
+  },
+  {
+    "id": "test_hour",
+    "expression": "0 */3 * * *",
+    "base": "2010-01-24T12:02:00",
+    "direction": "next",
+    "expected": "2010-01-24T15:00:00",
+    "source": "test_croniter.py::test_hour"
+  },
+  {
+    "id": "test_iso_weekday",
+    "expression": "0 0 * * 6",
+    "base": "2010-02-25T00:00:00",
+    "direction": "next",
+    "expected": "2010-02-27T00:00:00",
+    "source": "test_croniter.py::test_iso_weekday"
+  },
+  {
+    "id": "test_issue156",
+    "expression": "* * * * *,0",
+    "base": "2019-01-14T11:00:59",
+    "direction": "next",
+    "expected": "2019-01-14T11:01:00",
+    "source": "test_croniter.py::test_issue156"
+  },
+  {
+    "id": "test_issue_2038y",
+    "expression": "* * * * *",
+    "base": "2040-01-01T00:00:00",
+    "direction": "next",
+    "expected": "2040-01-01T00:01:00",
+    "source": "test_croniter.py::test_issue_2038y"
+  },
+  {
+    "id": "test_issue_47",
+    "expression": "0 6 30 3 *",
+    "base": "2021-03-30T04:00:00",
+    "direction": "prev",
+    "expected": "2020-03-30T06:00:00",
+    "source": "test_croniter.py::test_issue_47"
+  },
+  {
+    "id": "test_issue_monsun_117",
+    "expression": "0 0 * * Mon-Sun *",
+    "base": "2019-01-14T00:00:00",
+    "direction": "next",
+    "expected": "2019-01-14T00:00:01",
+    "source": "test_croniter.py::test_issue_monsun_117"
+  },
+  {
+    "id": "test_last_day_of_month",
+    "expression": "0 0 l * *",
+    "base": "2015-09-04T00:00:00",
+    "direction": "next",
+    "expected": "2015-09-30T00:00:00",
+    "source": "test_croniter.py::test_last_day_of_month"
+  },
+  {
+    "id": "test_last_day_of_month_with_leap_year",
+    "expression": "0 0 l * *",
+    "base": "2020-02-01T00:00:00",
+    "direction": "next",
+    "expected": "2020-02-29T00:00:00",
+    "source": "test_croniter.py::test_last_day_of_month_with_leap_year"
+  },
+  {
+    "id": "test_last_day_of_month_with_leap_year_century_exception",
+    "expression": "0 0 l * *",
+    "base": "2100-02-01T00:00:00",
+    "direction": "next",
+    "expected": "2100-02-28T00:00:00",
+    "source": "test_croniter.py::test_last_day_of_month_with_leap_year_century_exception"
+  },
+  {
+    "id": "test_lwom_friday",
+    "expression": "0 0 * * L5",
+    "base": "1987-01-15T00:00:00",
+    "direction": "next",
+    "expected": "1987-01-30T00:00:00",
+    "source": "test_croniter.py::test_lwom_friday"
+  },
+  {
+    "id": "test_lwom_friday_2hours",
+    "expression": "0 1,5 * * L5",
+    "base": "1987-01-15T00:00:00",
+    "direction": "next",
+    "expected": "1987-01-30T01:00:00",
+    "source": "test_croniter.py::test_lwom_friday_2hours"
+  },
+  {
+    "id": "test_lwom_friday_2xh_2xm",
+    "expression": "0,30 1,5 * * L5",
+    "base": "1987-01-15T00:00:00",
+    "direction": "next",
+    "expected": "1987-01-30T01:00:00",
+    "source": "test_croniter.py::test_lwom_friday_2xh_2xm"
+  },
+  {
+    "id": "test_lwom_saturday_rev",
+    "expression": "0 0 * * L6",
+    "base": "2017-12-31T00:00:00",
+    "direction": "next",
+    "expected": "2018-01-27T00:00:00",
+    "source": "test_croniter.py::test_lwom_saturday_rev"
+  },
+  {
+    "id": "test_lwom_tue_thu",
+    "expression": "0 0 * * L2,L4",
+    "base": "2016-06-01T00:00:00",
+    "direction": "next",
+    "expected": "2016-06-28T00:00:00",
+    "source": "test_croniter.py::test_lwom_tue_thu"
+  },
+  {
+    "id": "test_max_years_between_matches_validation",
+    "expression": "0 0 * * *",
+    "base": "2020-09-24T00:00:00",
+    "direction": "next",
+    "expected": "2020-09-25T00:00:00",
+    "source": "test_croniter.py::test_max_years_between_matches_validation"
+  },
+  {
+    "id": "test_minute",
+    "expression": "*/1 * * * *",
+    "base": "2010-01-23T12:18:00",
+    "direction": "next",
+    "expected": "2010-01-23T12:19:00",
+    "source": "test_croniter.py::test_minute"
+  },
+  {
+    "id": "test_mixdow",
+    "expression": "1 1 7,14,21,L * *",
+    "base": "2018-10-01T00:00:00",
+    "direction": "next",
+    "expected": "2018-10-07T01:01:00",
+    "source": "test_croniter.py::test_mixdow"
+  },
+  {
+    "id": "test_month",
+    "expression": "0 0 1 * *",
+    "base": "2010-01-25T00:00:00",
+    "direction": "next",
+    "expected": "2010-02-01T00:00:00",
+    "source": "test_croniter.py::test_month"
+  },
+  {
+    "id": "test_multiple_months",
+    "expression": "0 0 1 3,6,9,12 *",
+    "base": "2016-03-01T00:00:00",
+    "direction": "next",
+    "expected": "2016-06-01T00:00:00",
+    "source": "test_croniter.py::test_multiple_months"
+  },
+  {
+    "id": "test_nearest_weekday_basic",
+    "expression": "0 9 15W * *",
+    "base": "2024-01-01T00:00:00",
+    "direction": "next",
+    "expected": "2024-01-15T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_basic"
+  },
+  {
+    "id": "test_nearest_weekday_end_of_month_boundary",
+    "expression": "0 9 30W * *",
+    "base": "2024-11-01T00:00:00",
+    "direction": "next",
+    "expected": "2024-11-29T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_end_of_month_boundary"
+  },
+  {
+    "id": "test_nearest_weekday_first_saturday",
+    "expression": "0 9 1W * *",
+    "base": "2024-05-31T00:00:00",
+    "direction": "next",
+    "expected": "2024-06-03T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_first_saturday"
+  },
+  {
+    "id": "test_nearest_weekday_get_prev",
+    "expression": "0 9 15W * *",
+    "base": "2024-06-30T00:00:00",
+    "direction": "prev",
+    "expected": "2024-06-14T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_get_prev"
+  },
+  {
+    "id": "test_nearest_weekday_iteration",
+    "expression": "0 0 1W * *",
+    "base": "2023-12-31T00:00:00",
+    "direction": "next",
+    "expected": "2024-01-01T00:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_iteration"
+  },
+  {
+    "id": "test_nearest_weekday_last_day_sunday",
+    "expression": "0 9 31W * *",
+    "base": "2025-03-01T00:00:00",
+    "direction": "next",
+    "expected": "2025-03-31T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_last_day_sunday"
+  },
+  {
+    "id": "test_nearest_weekday_saturday",
+    "expression": "0 9 15W * *",
+    "base": "2024-06-01T00:00:00",
+    "direction": "next",
+    "expected": "2024-06-14T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_saturday"
+  },
+  {
+    "id": "test_nearest_weekday_sunday",
+    "expression": "0 9 15W * *",
+    "base": "2024-09-01T00:00:00",
+    "direction": "next",
+    "expected": "2024-09-16T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_sunday"
+  },
+  {
+    "id": "test_nearest_weekday_wn_format",
+    "expression": "0 9 W15 * *",
+    "base": "2024-01-01T00:00:00",
+    "direction": "next",
+    "expected": "2024-01-15T09:00:00",
+    "source": "test_croniter.py::test_nearest_weekday_wn_format"
+  },
+  {
+    "id": "test_nth_weekday",
+    "expression": "0 0 * * sat#1",
+    "base": "2010-02-25T00:00:00",
+    "direction": "next",
+    "expected": "2010-03-06T00:00:00",
+    "source": "test_croniter.py::test_nth_weekday"
+  },
+  {
+    "id": "test_prev_day_of_month_with_crossing",
+    "expression": "0 0 22 * *",
+    "base": "2012-03-15T00:00:00",
+    "direction": "prev",
+    "expected": "2012-02-22T00:00:00",
+    "source": "test_croniter.py::test_prev_day_of_month_with_crossing"
+  },
+  {
+    "id": "test_prev_last_day_of_month",
+    "expression": "0 0 l * *",
+    "base": "2009-12-31T00:00:00",
+    "direction": "prev",
+    "expected": "2009-11-30T00:00:00",
+    "source": "test_croniter.py::test_prev_last_day_of_month"
+  },
+  {
+    "id": "test_prev_minute",
+    "expression": "*/1 * * * *",
+    "base": "2010-08-25T15:56:00",
+    "direction": "prev",
+    "expected": "2010-08-25T15:55:00",
+    "source": "test_croniter.py::test_prev_minute"
+  },
+  {
+    "id": "test_prev_nth_weekday",
+    "expression": "0 0 * * sat#1,sun#2",
+    "base": "2010-08-25T15:56:00",
+    "direction": "prev",
+    "expected": "2010-08-08T00:00:00",
+    "source": "test_croniter.py::test_prev_nth_weekday"
+  },
+  {
+    "id": "test_prev_weekday",
+    "expression": "0 0 * * sat,sun",
+    "base": "2010-08-25T15:56:00",
+    "direction": "prev",
+    "expected": "2010-08-22T00:00:00",
+    "source": "test_croniter.py::test_prev_weekday"
+  },
+  {
+    "id": "test_prev_weekday2",
+    "expression": "10 0 * * 0",
+    "base": "2010-08-25T15:56:00",
+    "direction": "prev",
+    "expected": "2010-08-22T00:10:00",
+    "source": "test_croniter.py::test_prev_weekday2"
+  },
+  {
+    "id": "test_previous_day",
+    "expression": "* * 26 * *",
+    "base": "2012-06-27T00:15:00",
+    "direction": "prev",
+    "expected": "2012-06-26T23:59:00",
+    "source": "test_croniter.py::test_previous_day"
+  },
+  {
+    "id": "test_previous_dow",
+    "expression": "* * * * sat",
+    "base": "2012-05-13T18:48:00",
+    "direction": "prev",
+    "expected": "2012-05-12T23:59:00",
+    "source": "test_croniter.py::test_previous_dow"
+  },
+  {
+    "id": "test_previous_hour",
+    "expression": "* 10 * * *",
+    "base": "2012-06-23T17:41:00",
+    "direction": "prev",
+    "expected": "2012-06-23T10:59:00",
+    "source": "test_croniter.py::test_previous_hour"
+  },
+  {
+    "id": "test_previous_month",
+    "expression": "* * * 5 *",
+    "base": "2012-06-18T00:15:00",
+    "direction": "prev",
+    "expected": "2012-05-31T23:59:00",
+    "source": "test_croniter.py::test_previous_month"
+  },
+  {
+    "id": "test_question_mark",
+    "expression": "0 0 1 * ?",
+    "base": "2010-08-25T15:56:00",
+    "direction": "next",
+    "expected": "2010-09-01T00:00:00",
+    "source": "test_croniter.py::test_question_mark"
+  },
+  {
+    "id": "test_range_generator",
+    "expression": "1-9/2 0 1 * *",
+    "base": "2013-03-04T00:00:00",
+    "direction": "next",
+    "expected": "2013-04-01T00:01:00",
+    "source": "test_croniter.py::test_range_generator"
+  },
+  {
+    "id": "test_range_with_uppercase_last_day_of_month",
+    "expression": "0 0 29-L * *",
+    "base": "2015-09-04T00:00:00",
+    "direction": "next",
+    "expected": "2015-09-29T00:00:00",
+    "source": "test_croniter.py::test_range_with_uppercase_last_day_of_month"
+  },
+  {
+    "id": "test_second",
+    "expression": "*/1 * * * * *",
+    "base": "2012-04-06T13:26:10",
+    "direction": "next",
+    "expected": "2012-04-06T13:26:11",
+    "source": "test_croniter.py::test_second"
+  },
+  {
+    "id": "test_second_repeat",
+    "expression": "* * * * * */15",
+    "base": "2012-04-06T13:26:36",
+    "direction": "next",
+    "expected": "2012-04-06T13:26:45",
+    "source": "test_croniter.py::test_second_repeat"
+  },
+  {
+    "id": "test_second_sec",
+    "expression": "* * * * * 15,25",
+    "base": "2012-04-06T13:26:10",
+    "direction": "next",
+    "expected": "2012-04-06T13:26:15",
+    "source": "test_croniter.py::test_second_sec"
+  },
+  {
+    "id": "test_std_dst",
+    "expression": "0 0 * * *",
+    "base": "2017-03-26T00:00:00",
+    "direction": "next",
+    "expected": "2017-03-27T00:00:00",
+    "source": "test_croniter.py::test_std_dst"
+  },
+  {
+    "id": "test_std_dst3",
+    "expression": "0 0 24 * *",
+    "base": "2020-04-15T00:00:00",
+    "direction": "prev",
+    "expected": "2020-03-24T00:00:00",
+    "source": "test_croniter.py::test_std_dst3"
+  },
+  {
+    "id": "test_sunday_to_thursday_with_alpha_conversion",
+    "expression": "30 22 * * sun-thu",
+    "base": "2010-08-25T15:56:00",
+    "direction": "next",
+    "expected": "2010-08-25T22:30:00",
+    "source": "test_croniter.py::test_sunday_to_thursday_with_alpha_conversion"
+  },
+  {
+    "id": "test_timezone",
+    "expression": "* * * * *",
+    "base": "2013-03-04T12:15:00",
+    "direction": "next",
+    "expected": "2013-03-04T12:16:00",
+    "source": "test_croniter.py::test_timezone"
+  },
+  {
+    "id": "test_timezone_summer_time",
+    "expression": "*/30 * * * *",
+    "base": "2013-03-31T01:00:00",
+    "direction": "next",
+    "expected": "2013-03-31T01:30:00",
+    "source": "test_croniter.py::test_timezone_summer_time"
+  },
+  {
+    "id": "test_timezone_winter_time",
+    "expression": "*/30 * * * *",
+    "base": "2013-10-27T02:00:00",
+    "direction": "next",
+    "expected": "2013-10-27T02:30:00",
+    "source": "test_croniter.py::test_timezone_winter_time"
+  },
+  {
+    "id": "test_weekday",
+    "expression": "0 0 * * sat",
+    "base": "2010-02-25T00:00:00",
+    "direction": "next",
+    "expected": "2010-02-27T00:00:00",
+    "source": "test_croniter.py::test_weekday"
+  },
+  {
+    "id": "test_weekday_day_and",
+    "expression": "0 0 1 * mon",
+    "base": "2010-01-25T00:00:00",
+    "direction": "next",
+    "expected": "2010-02-01T00:00:00",
+    "source": "test_croniter.py::test_weekday_day_and"
+  },
+  {
+    "id": "test_weekday_day_or_with_impossible_day_of_month_prev",
+    "expression": "0 0 31 2 0",
+    "base": "2026-03-01T00:00:00",
+    "direction": "prev",
+    "expected": "2026-02-22T00:00:00",
+    "source": "test_croniter.py::test_weekday_day_or_with_impossible_day_of_month_prev"
+  },
+  {
+    "id": "test_weekday_range",
+    "expression": "0 0 * * 2-4 *",
+    "base": "2019-01-14T00:00:00",
+    "direction": "next",
+    "expected": "2019-01-15T00:00:00",
+    "source": "test_croniter.py::test_weekday_range"
+  },
+  {
+    "id": "test_year",
+    "expression": "0 0 11 * * 0 2060",
+    "base": "2050-01-01T00:00:00",
+    "direction": "next",
+    "expected": "2060-01-11T00:00:00",
+    "source": "test_croniter.py::test_year"
+  },
+  {
+    "id": "test_year_get_prev",
+    "expression": "0 0 11 * * 0 2000",
+    "base": "2010-01-01T00:00:00",
+    "direction": "prev",
+    "expected": "2000-12-11T00:00:00",
+    "source": "test_croniter.py::test_year_get_prev"
+  },
+  {
+    "id": "test_year_with_other_field",
+    "expression": "0 0 31 11-12 * 0 2023",
+    "base": "2000-01-30T00:00:00",
+    "direction": "next",
+    "expected": "2023-12-31T00:00:00",
+    "source": "test_croniter.py::test_year_with_other_field"
+  }
+]
