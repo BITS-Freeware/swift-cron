@@ -77,10 +77,10 @@ final class CroniterConformanceTests: XCTestCase {
     }
 
     private func run(_ c: CroniterCase) -> (passed: Bool, detail: String) {
-        let expr = CronExpression(raw: c.expression)
         let base = Self.parse(c.base)
         let expected = Self.parse(c.expected)
         do {
+            let expr = try CronExpression(raw: c.expression, dialect: .vixie)
             let got: Date
             switch c.direction {
             case "next":

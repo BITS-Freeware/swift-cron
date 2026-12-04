@@ -21,7 +21,7 @@ test_iso_weekday  M0: next/previous not implemented yet (placeholder throws)
 test_issue156  M0: next/previous not implemented yet (placeholder throws)
 test_issue_2038y  M0: next/previous not implemented yet (placeholder throws)
 test_issue_47  M0: next/previous not implemented yet (placeholder throws)
-test_issue_monsun_117  M0: next/previous not implemented yet (placeholder throws)
+test_issue_monsun_117  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
 test_last_day_of_month  M0: next/previous not implemented yet (placeholder throws)
 test_last_day_of_month_with_leap_year  M0: next/previous not implemented yet (placeholder throws)
 test_last_day_of_month_with_leap_year_century_exception  M0: next/previous not implemented yet (placeholder throws)
@@ -58,9 +58,9 @@ test_previous_month  M0: next/previous not implemented yet (placeholder throws)
 test_question_mark  M0: next/previous not implemented yet (placeholder throws)
 test_range_generator  M0: next/previous not implemented yet (placeholder throws)
 test_range_with_uppercase_last_day_of_month  M0: next/previous not implemented yet (placeholder throws)
-test_second  M0: next/previous not implemented yet (placeholder throws)
-test_second_repeat  M0: next/previous not implemented yet (placeholder throws)
-test_second_sec  M0: next/previous not implemented yet (placeholder throws)
+test_second  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
+test_second_repeat  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
+test_second_sec  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
 test_std_dst  M0: next/previous not implemented yet (placeholder throws)
 test_std_dst3  M0: next/previous not implemented yet (placeholder throws)
 test_sunday_to_thursday_with_alpha_conversion  M0: next/previous not implemented yet (placeholder throws)
@@ -70,7 +70,7 @@ test_timezone_winter_time  M0: next/previous not implemented yet (placeholder th
 test_weekday  M0: next/previous not implemented yet (placeholder throws)
 test_weekday_day_and  M0: next/previous not implemented yet (placeholder throws)
 test_weekday_day_or_with_impossible_day_of_month_prev  M0: next/previous not implemented yet (placeholder throws)
-test_weekday_range  M0: next/previous not implemented yet (placeholder throws)
-test_year  M0: next/previous not implemented yet (placeholder throws)
-test_year_get_prev  M0: next/previous not implemented yet (placeholder throws)
-test_year_with_other_field  M0: next/previous not implemented yet (placeholder throws)
+test_weekday_range  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
+test_year  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
+test_year_get_prev  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
+test_year_with_other_field  M1: expression is not a 5-field Vixie expression (croniter seconds/year format); next/previous not implemented yet
