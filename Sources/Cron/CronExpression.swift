@@ -20,7 +20,7 @@ public struct CronExpression: Sendable, Equatable {
     /// A plain-English description of the schedule this expression defines.
     ///
     ///     try CronExpression(raw: "0 9 * * 1-5", dialect: .vixie).description
-    ///     // "at 09:00 every Monday to Friday"
+    ///     // "At 09:00 every Monday through Friday"
     public var description: String {
         Describer.describe(schedule, dialect: dialect)
     }
