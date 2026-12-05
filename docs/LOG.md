@@ -1,7 +1,55 @@
 # Log
 
-Older status log lines, moved from `STATUS.md` to keep it short. Newest first.
+Older status log lines and evidence, moved from `STATUS.md` to keep it short.
+Newest first.
 
+## M3 evidence (moved from STATUS.md)
+
+`scripts/check.sh` passes locally (build + 53 tests). `DSTPolicy` (`.cronie`
+default, `.shiftByTransition`) is a parameter on `next`/`previous`/`upcoming`
+(`Sources/Cron/DSTPolicy.swift`). `Searcher.make` resolves each candidate wall
+time by building it at each distinct UTC offset in effect around that local
+date: one valid candidate → unambiguous; none → gap (`.cronie` snaps to the gap
+end, `.shiftByTransition` keeps Foundation's forward-shift); two → overlap
+(both run once, at the first occurrence). This is needed because Foundation
+resolves overlaps inconsistently across zones (New York → first, Lord Howe →
+second). `Tests/CronTests/DSTTests.swift` (9 tests) covers spring gaps
+(America/New_York, Europe/London, Australia/Lord_Howe 30-min), fall overlaps
+(New York, Lord Howe), a no-DST zone (UTC), a job outside the gap, and
+`previous`/`upcoming` across a transition. `docs/DST.md` documents both policies
+with worked examples that are the same as the tests; decision 0004 records the
+policy.
+
+## M2 evidence (moved from STATUS.md)
+
+`scripts/check.sh` passes locally (build + 44 tests). `next(after:in:)`,
+`previous(before:in:)`, and the lazy `upcoming(after:in:count:)` sequence are in
+`Sources/Cron/NextPrevious.swift`. Matching is wall-clock in the caller's time
+zone; day matching follows the dialect's dom/dow rule (Vixie OR rule, decision
+0002). Matching hours/minutes are precomputed and sorted, so long gaps are jumped
+over; an impossible date (e.g. Feb 30) throws `CronError.noMatchingTime` instead
+of looping. `next` is strictly after, `previous` strictly before.
+`Tests/CronTests/NextPreviousTests.swift` (13 tests) covers basic next/previous,
+strictness, the dom/dow OR rule, fail-fast on impossible dates, the upcoming
+sequence, and a non-UTC time zone.
+
+Conformance: all 41 Vixie-applicable croniter cases pass and were removed from
+`expected-failures.txt` (73 → 31). The 31 remaining are non-applicable: 8 are
+croniter's own 6/7-field seconds/year format and 23 use Quartz-only syntax (`L`,
+`W`, `#`, or `?`) the Vixie dialect does not parse. The harness enforces the list.
+
+## Log
+
+- 2026-12-04: M3 done — `DSTPolicy` (`.cronie` default / `.shiftByTransition`) on
+  `next`/`previous`/`upcoming`; `Searcher.make` resolves gaps (snap to gap end vs
+  shift) and overlaps (first occurrence) explicitly because Foundation is
+  inconsistent across zones. 9 DST tests (NY/London/Lord_Howe spring gaps, NY/Lord_Howe
+  fall overlaps, no-DST, outside-gap, previous/upcoming across a transition) and
+  `docs/DST.md`. `check.sh` passes locally (53 tests).
+- 2026-12-04: M2 done — `next`/`previous`/`upcoming` (wall-clock, dom/dow OR rule,
+  fail-fast on impossible dates), 13 unit tests, and `expected-failures.txt` shrunk
+  73 → 31 (all 41 Vixie-applicable croniter cases pass). `check.sh` passes locally
+  (44 tests).
 - 2026-12-04: M1 done — parser for POSIX/Vixie/Quartz (dialects explicit, never
   guessed), 30 unit tests, and the conformance harness fixed to use the throwing
   initializer. `check.sh` passes locally (31 tests).
