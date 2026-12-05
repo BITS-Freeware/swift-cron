@@ -17,6 +17,14 @@ public struct CronExpression: Sendable, Equatable {
     /// The parsed schedule.
     public var schedule: Schedule
 
+    /// A plain-English description of the schedule this expression defines.
+    ///
+    ///     try CronExpression(raw: "0 9 * * 1-5", dialect: .vixie).description
+    ///     // "at 09:00 every Monday to Friday"
+    public var description: String {
+        Describer.describe(schedule, dialect: dialect)
+    }
+
     /// Parses `raw` in the given dialect. Throws `CronError.invalidExpression`
     /// with the field index and character position on the first problem.
     public init(raw: String, dialect: Dialect) throws {
