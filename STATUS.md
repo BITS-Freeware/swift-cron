@@ -18,10 +18,7 @@ whose CI is green on both platforms.
 
 ## Needs the Maintainer
 
-- **Move to BITS-Freeware.** The project is done and ready to move to the
-  BITS-Freeware organization. This needs a person to transfer the repository
-  (or add it to the org) — the agent's token only reaches this one repository
-  and cannot change its settings.
+- Nothing.
 
 ## Log
 
@@ -31,3 +28,4 @@ Older lines are in `docs/LOG.md`.
   descriptions) with examples verified by `ApiGuideTests`; `CHANGELOG.md`
   added; tag `v0.1.0` pushed on a green commit. "Move to BITS-Freeware" listed
   under Needs the Maintainer. `check.sh` passes locally (81 tests).
+- 2026-12-05: moved to BITS-Freeware/swift-cron.
