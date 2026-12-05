@@ -8,29 +8,30 @@ import Foundation
 /// dialect's day-of-month / day-of-week rule (see `docs/decisions/0002`).
 extension CronExpression {
     /// The next time strictly after `after` that matches the expression, in
-    /// the given time zone.
-    public func next(after: Date, in timeZone: TimeZone) throws -> Date {
+    /// the given time zone, using the given daylight-saving policy.
+    public func next(after: Date, in timeZone: TimeZone, dstPolicy: DSTPolicy = .cronie) throws -> Date {
         guard case let .fields(fields) = schedule else {
             throw CronError.notImplemented
         }
-        return try Searcher(expression: self, fields: fields, timeZone: timeZone)
+        return try Searcher(expression: self, fields: fields, timeZone: timeZone, dstPolicy: dstPolicy)
             .next(after: after)
     }
 
     /// The previous time strictly before `before` that matches the expression,
-    /// in the given time zone.
-    public func previous(before: Date, in timeZone: TimeZone) throws -> Date {
+    /// in the given time zone, using the given daylight-saving policy.
+    public func previous(before: Date, in timeZone: TimeZone, dstPolicy: DSTPolicy = .cronie) throws -> Date {
         guard case let .fields(fields) = schedule else {
             throw CronError.notImplemented
         }
-        return try Searcher(expression: self, fields: fields, timeZone: timeZone)
+        return try Searcher(expression: self, fields: fields, timeZone: timeZone, dstPolicy: dstPolicy)
             .previous(before: before)
     }
 
     /// A lazy sequence of the upcoming matching times, strictly after `after`,
-    /// in the given time zone. Yields at most `count` times when given.
-    public func upcoming(after: Date, in timeZone: TimeZone, count: Int? = nil) -> UpcomingSequence {
-        UpcomingSequence(expression: self, after: after, timeZone: timeZone, count: count)
+    /// in the given time zone, using the given daylight-saving policy. Yields
+    /// at most `count` times when given.
+    public func upcoming(after: Date, in timeZone: TimeZone, dstPolicy: DSTPolicy = .cronie, count: Int? = nil) -> UpcomingSequence {
+        UpcomingSequence(expression: self, after: after, timeZone: timeZone, dstPolicy: dstPolicy, count: count)
     }
 }
 
@@ -39,28 +40,32 @@ public struct UpcomingSequence: Sequence {
     private let expression: CronExpression
     private let after: Date
     private let timeZone: TimeZone
+    private let dstPolicy: DSTPolicy
     private let limit: Int?
 
-    init(expression: CronExpression, after: Date, timeZone: TimeZone, count: Int?) {
+    init(expression: CronExpression, after: Date, timeZone: TimeZone, dstPolicy: DSTPolicy, count: Int?) {
         self.expression = expression
         self.after = after
         self.timeZone = timeZone
+        self.dstPolicy = dstPolicy
         self.limit = count
     }
 
     public func makeIterator() -> Iterator {
-        Iterator(expression: expression, after: after, timeZone: timeZone, limit: limit)
+        Iterator(expression: expression, after: after, timeZone: timeZone, dstPolicy: dstPolicy, limit: limit)
     }
 
     public struct Iterator: IteratorProtocol {
         private let expression: CronExpression
         private let timeZone: TimeZone
+        private let dstPolicy: DSTPolicy
         private var remaining: Int?
         private var cursor: Date
 
-        init(expression: CronExpression, after: Date, timeZone: TimeZone, limit: Int?) {
+        init(expression: CronExpression, after: Date, timeZone: TimeZone, dstPolicy: DSTPolicy, limit: Int?) {
             self.expression = expression
             self.timeZone = timeZone
+            self.dstPolicy = dstPolicy
             self.remaining = limit
             self.cursor = after
         }
@@ -68,7 +73,7 @@ public struct UpcomingSequence: Sequence {
         public mutating func next() -> Date? {
             guard let n = remaining, n > 0 else { return nil }
             do {
-                let t = try expression.next(after: cursor, in: timeZone)
+                let t = try expression.next(after: cursor, in: timeZone, dstPolicy: dstPolicy)
                 cursor = t
                 remaining = n - 1
                 return t
@@ -85,18 +90,20 @@ internal struct Searcher {
     let fields: Fields
     let timeZone: TimeZone
     let calendar: Calendar
+    let dstPolicy: DSTPolicy
 
     // Sorted matching hours and minutes for the schedule.
     private let hours: [Int]
     private let minutes: [Int]
 
-    init(expression: CronExpression, fields: Fields, timeZone: TimeZone) {
+    init(expression: CronExpression, fields: Fields, timeZone: TimeZone, dstPolicy: DSTPolicy) {
         self.expression = expression
         self.fields = fields
         self.timeZone = timeZone
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = timeZone
         self.calendar = cal
+        self.dstPolicy = dstPolicy
         self.hours = Array(fields.hour.values).sorted()
         self.minutes = Array(fields.minute.values).sorted()
     }
@@ -251,11 +258,75 @@ internal struct Searcher {
         y = c.year!; mo = c.month!; d = c.day!
     }
 
-    /// Build a Date at (hour, minute) on the given day.
+    /// Build a Date at (hour, minute) on the given day, applying the
+    /// daylight-saving policy.
+    ///
+    /// A wall time can be valid (one instant), repeated by a fall-back
+    /// (two instants — an overlap), or skipped by a spring-forward (no
+    /// instant — a gap). Foundation's `calendar.date(from:)` resolves these
+    /// inconsistently across zones, so this resolves them explicitly:
+    ///
+    /// - A valid or overlap wall time maps to its **first** (earliest)
+    ///   occurrence, which is the standard cron behavior and what both
+    ///   policies want.
+    /// - A gap wall time is handled per policy: `.shiftByTransition` keeps
+    ///   Foundation's forward-shift; `.cronie` snaps it to the first valid
+    ///   minute after the gap (the gap end).
     private func make(_ day: Date, hour: Int, minute: Int) -> Date {
         let c = calendar.dateComponents([.year, .month, .day], from: day)
-        return calendar.date(from: DateComponents(year: c.year, month: c.month,
-                                                  day: c.day, hour: hour, minute: minute))!
+        let y = c.year!, mo = c.month!, d = c.day!
+        let comps = DateComponents(year: y, month: mo, day: d, hour: hour, minute: minute)
+        // The wall time expressed as if it were UTC, so we can subtract an
+        // offset to get a candidate real instant.
+        var utcCal = Calendar(identifier: .gregorian)
+        utcCal.timeZone = TimeZone(identifier: "UTC")!
+        let wallUTC = utcCal.date(from: comps)!
+        // Distinct offsets in effect around this local date. A transition
+        // happens at most once per day, so sampling across a full day
+        // brackets both the pre- and post-transition offsets.
+        var offsets = Set<Int>()
+        for delta in [-12, -6, 0, 6, 12] {
+            offsets.insert(timeZone.secondsFromGMT(for: wallUTC.addingTimeInterval(TimeInterval(delta * 3600))))
+        }
+        // A candidate instant is valid if the zone's offset there equals the
+        // offset we subtracted. The earliest valid candidate is the first
+        // occurrence of the wall time.
+        var best: Date?
+        for o in offsets {
+            let candidate = wallUTC.addingTimeInterval(TimeInterval(-o))
+            if timeZone.secondsFromGMT(for: candidate) == o {
+                if best == nil || candidate < best! { best = candidate }
+            }
+        }
+        if let first = best { return first }
+        // No valid candidate: the wall time is in a gap.
+        switch dstPolicy {
+        case .shiftByTransition:
+            return calendar.date(from: comps)!
+        case .cronie:
+            return gapEnd(year: y, month: mo, day: d, hour: hour, minute: minute)
+        }
+    }
+
+    /// The first valid wall time at or after (hour, minute) on the given day,
+    /// stepping forward minute by minute until the wall time round-trips. This
+    /// is the gap end for a spring-forward.
+    private func gapEnd(year: Int, month: Int, day: Int, hour: Int, minute: Int) -> Date {
+        var h = hour, m = minute
+        for _ in 0..<240 {
+            let d = calendar.date(from: DateComponents(year: year, month: month, day: day,
+                                                       hour: h, minute: m))!
+            let rb = calendar.dateComponents([.hour, .minute], from: d)
+            if rb.hour == h && rb.minute == m {
+                return d
+            }
+            m += 1
+            if m > 59 { m = 0; h += 1 }
+            if h > 23 { break }
+        }
+        // Fallback (should not be reached for a real gap): Foundation's result.
+        return calendar.date(from: DateComponents(year: year, month: month, day: day,
+                                                  hour: hour, minute: minute))!
     }
 
     // MARK: - Wall clock
