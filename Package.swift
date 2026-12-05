@@ -15,6 +15,11 @@ let package = Package(
             name: "Cron",
             path: "Sources/Cron"
         ),
+        .executableTarget(
+            name: "CronBench",
+            dependencies: ["Cron"],
+            path: "Sources/CronBench"
+        ),
         .testTarget(
             name: "CronTests",
             dependencies: ["Cron"],
