@@ -256,6 +256,31 @@ final class ParserTests: XCTestCase {
         let f = try fields("0/15 * * ? * MON", .quartz)
         XCTAssertEqual(f.second?.values, [0, 15, 30, 45])
     }
+
+    func testQuartzDayForms() throws {
+        // `L` in day-of-month.
+        XCTAssertEqual(try fields("0 0 0 L * ?", .quartz).dayOfMonth.dayForm, .lastDay)
+        // `L-3` in day-of-month.
+        XCTAssertEqual(try fields("0 0 0 L-3 * ?", .quartz).dayOfMonth.dayForm, .lastDayMinus(3))
+        // `15W` in day-of-month.
+        XCTAssertEqual(try fields("0 0 0 15W * ?", .quartz).dayOfMonth.dayForm, .nearestWeekday(15))
+        // `LW` in day-of-month.
+        XCTAssertEqual(try fields("0 0 0 LW * ?", .quartz).dayOfMonth.dayForm, .lastWeekdayOfMonth)
+        // `6#3` in day-of-week.
+        XCTAssertEqual(try fields("0 0 0 ? * 6#3", .quartz).dayOfWeek.dayForm,
+                       .nthWeekday(weekday: 6, n: 3))
+        // `6L` in day-of-week.
+        XCTAssertEqual(try fields("0 0 0 ? * 6L", .quartz).dayOfWeek.dayForm, .lastWeekday(6))
+    }
+
+    func testQuartzDayFormErrors() {
+        // `L` is not a valid day-of-week form (only `nL` / `n#n` are).
+        expectError("0 0 0 ? * L", .quartz, field: 5, position: 10)
+        // `#` needs a weekday and an ordinal.
+        expectError("0 0 0 ? * 6#", .quartz, field: 5, position: 10)
+        // `W` needs a day number.
+        expectError("0 0 0 W * ?", .quartz, field: 3, position: 6)
+    }
 }
 
 private enum HarnessError: Error {

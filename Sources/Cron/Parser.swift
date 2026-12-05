@@ -154,6 +154,14 @@ enum Parser {
             return ParsedField(values: [], isBareStar: false, isQuestion: true)
         }
 
+        // Quartz day forms (`L`, `W`, `#`) are standalone: the whole field is
+        // one of them. They are recognized before generic value parsing.
+        if dialect == .quartz,
+           let form = try parseQuartzDayForm(text, spec: spec, position: position) {
+            return ParsedField(values: [], isBareStar: false, isQuestion: false,
+                               dayForm: form)
+        }
+
         var values = Set<Int>()
         // The Vixie OR rule treats a field as "unrestricted" only if the whole
         // field is literally `*`. `*/2`, `1-5`, `1,15` are all restricted.
@@ -180,6 +188,82 @@ enum Parser {
             }
         }
         return ParsedField(values: values, isBareStar: isBareStar, isQuestion: false)
+    }
+
+    /// Recognizes a Quartz day form in a whole field, or nil if the field is
+    /// not a day form (in which case the caller falls through to generic
+    /// value parsing). `spec` identifies which field (day-of-month or
+    /// day-of-week). Throws if the field has a day-form shape but an invalid
+    /// value.
+    private static func parseQuartzDayForm(_ text: String, spec: FieldSpec,
+                                           position: Int) throws -> DayForm? {
+        switch spec.name {
+        case "day-of-month":
+            // `L` — last day of the month.
+            if text == "L" || text == "l" {
+                return .lastDay
+            }
+            // `L-n` — n days before the last day of the month.
+            if text.hasPrefix("L-") || text.hasPrefix("l-") {
+                let nStr = String(text.dropFirst(2))
+                guard let n = Int(nStr), n >= 0, n <= 30 else {
+                    throw CronError.invalidExpression(
+                        field: spec.index, position: position,
+                        reason: "invalid day form '\(text)' in \(spec.name) field")
+                }
+                return .lastDayMinus(n)
+            }
+            // `LW` — the last weekday (Monday–Friday) of the month.
+            if text == "LW" || text == "lw" {
+                return .lastWeekdayOfMonth
+            }
+            // `nW` — the nearest weekday to day n of the month.
+            if text.hasSuffix("W") || text.hasSuffix("w") {
+                let nStr = String(text.dropLast())
+                guard let n = Int(nStr), n >= 1, n <= 31 else {
+                    throw CronError.invalidExpression(
+                        field: spec.index, position: position,
+                        reason: "invalid day form '\(text)' in \(spec.name) field")
+                }
+                return .nearestWeekday(n)
+            }
+            return nil
+        case "day-of-week":
+            // `x#n` — the nth occurrence of weekday x in the month.
+            if let hash = text.firstIndex(of: "#") {
+                let xStr = String(text[text.startIndex..<hash])
+                let nStr = String(text[text.index(after: hash)...])
+                guard let x = quartzDowValue(xStr),
+                      let n = Int(nStr), n >= 1, n <= 5 else {
+                    throw CronError.invalidExpression(
+                        field: spec.index, position: position,
+                        reason: "invalid day form '\(text)' in \(spec.name) field")
+                }
+                return .nthWeekday(weekday: x, n: n)
+            }
+            // `xL` — the last occurrence of weekday x in the month.
+            if text.hasSuffix("L") || text.hasSuffix("l") {
+                let xStr = String(text.dropLast())
+                guard let x = quartzDowValue(xStr) else {
+                    throw CronError.invalidExpression(
+                        field: spec.index, position: position,
+                        reason: "invalid day form '\(text)' in \(spec.name) field")
+                }
+                return .lastWeekday(x)
+            }
+            return nil
+        default:
+            return nil
+        }
+    }
+
+    /// Resolves a Quartz day-of-week value (1 = Sunday … 7 = Saturday) from a
+    /// number or name, or nil if it is not a valid Quartz weekday.
+    private static func quartzDowValue(_ s: String) -> Int? {
+        if let n = Int(s), n >= 1, n <= 7 {
+            return n
+        }
+        return quartzDowNames[s.lowercased()]
     }
 
     /// Parses one comma-list item: `*`, a value, a range, or a step form.
@@ -271,7 +355,8 @@ enum Parser {
                                         domPosition: Int) throws {
         switch dialect {
         case .quartz:
-            // Exactly one of dom/dow must be `?`.
+            // Exactly one of dom/dow must be `?`. The other field holds a
+            // plain value or a day form (`L`, `W`, `#`).
             let domQ = f.dayOfMonth.isQuestion
             let dowQ = f.dayOfWeek.isQuestion
             guard domQ != dowQ else {

@@ -23,6 +23,26 @@ public enum Macro: Sendable, Equatable {
     case yearly
 }
 
+/// A Quartz day form: a day-of-month or day-of-week field that names a day
+/// computed per month rather than a fixed set of values. These are the
+/// special `L`, `W` and `#` forms (see `docs/decisions/0005`).
+public enum DayForm: Sendable, Equatable {
+    /// `L` — the last day of the month.
+    case lastDay
+    /// `L-n` — `n` days before the last day of the month.
+    case lastDayMinus(Int)
+    /// `nW` — the nearest weekday to day `n` of the month.
+    case nearestWeekday(Int)
+    /// `xL` — the last occurrence of weekday `x` (1 = Sunday … 7 = Saturday)
+    /// in the month.
+    case lastWeekday(Int)
+    /// `LW` — the last weekday (Monday–Friday) of the month.
+    case lastWeekdayOfMonth
+    /// `x#n` — the `n`th occurrence of weekday `x` (1 = Sunday … 7 = Saturday)
+    /// in the month.
+    case nthWeekday(weekday: Int, n: Int)
+}
+
 /// One parsed field: the set of matching values plus flags for the special
 /// "no specific value" forms.
 public struct ParsedField: Sendable, Equatable {
@@ -34,6 +54,9 @@ public struct ParsedField: Sendable, Equatable {
     public var isBareStar: Bool
     /// True if the field was `?` (Quartz only).
     public var isQuestion: Bool
+    /// A Quartz day form (`L`, `W`, `#`), if the field used one. `nil` for
+    /// every other field and dialect. When set, `values` is empty.
+    public var dayForm: DayForm?
 }
 
 /// The parsed fields of a schedule. `second` and `year` are present only for

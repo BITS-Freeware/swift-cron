@@ -143,4 +143,80 @@ final class NextPreviousTests: XCTestCase {
         // 2018-03-05T07:30:00 in NY is 2018-03-05T12:30:00 UTC (EDT, UTC-4).
         XCTAssertEqual(str(got), "2018-03-05T12:30:00")
     }
+
+    // MARK: - M4 Quartz dialect
+
+    private func parseQuartz(_ raw: String) throws -> CronExpression {
+        try CronExpression(raw: raw, dialect: .quartz)
+    }
+
+    func testQuartzSeconds() throws {
+        // 07:30:15 every day.
+        let e = try parseQuartz("15 30 7 * * ?")
+        let got = try e.next(after: date("2018-03-05T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-05T07:30:15")
+    }
+
+    func testQuartzSecondsStrictlyAfter() throws {
+        let e = try parseQuartz("15 30 7 * * ?")
+        let got = try e.next(after: date("2018-03-05T07:30:15"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-06T07:30:15")
+    }
+
+    func testQuartzSecondsPrevious() throws {
+        let e = try parseQuartz("15 30 7 * * ?")
+        let got = try e.previous(before: date("2018-03-05T07:30:15"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-04T07:30:15")
+    }
+
+    func testQuartzLastDay() throws {
+        // Last day of the month at 00:00:00. March 2018 has 31 days.
+        let e = try parseQuartz("0 0 0 L * ?")
+        let got = try e.next(after: date("2018-03-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-31T00:00:00")
+    }
+
+    func testQuartzLastDayMinus() throws {
+        // L-3: three days before the last day = the 28th.
+        let e = try parseQuartz("0 0 0 L-3 * ?")
+        let got = try e.next(after: date("2018-03-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-28T00:00:00")
+    }
+
+    func testQuartzNearestWeekday() throws {
+        // 15W: nearest weekday to the 15th. 2018-03-15 is a Thursday.
+        let e = try parseQuartz("0 0 0 15W * ?")
+        let got = try e.next(after: date("2018-03-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-15T00:00:00")
+    }
+
+    func testQuartzLastWeekday() throws {
+        // LW: last weekday of the month. 2018-03-31 is a Saturday, so the
+        // last weekday is Friday the 30th.
+        let e = try parseQuartz("0 0 0 LW * ?")
+        let got = try e.next(after: date("2018-03-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-30T00:00:00")
+    }
+
+    func testQuartzNthWeekday() throws {
+        // 6#3: the 3rd Friday. March 2018 Fridays: 2, 9, 16, 23, 30.
+        let e = try parseQuartz("0 0 0 ? * 6#3")
+        let got = try e.next(after: date("2018-03-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-16T00:00:00")
+    }
+
+    func testQuartzYear() throws {
+        // 00:00:00 on 1 Jan 2019 only.
+        let e = try parseQuartz("0 0 0 1 1 ? 2019")
+        let got = try e.next(after: date("2018-01-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2019-01-01T00:00:00")
+    }
+
+    func testQuartzDowOneBased() throws {
+        // Quartz dow is 1 = Sunday … 7 = Saturday. 7 = Saturday.
+        // 2018-03-03 is a Saturday.
+        let e = try parseQuartz("0 0 0 ? * 7")
+        let got = try e.next(after: date("2018-03-01T00:00:00"), in: utc)
+        XCTAssertEqual(str(got), "2018-03-03T00:00:00")
+    }
 }
