@@ -2,11 +2,11 @@
 # check.sh — runs exactly what CI runs.
 #
 # Usage:
-#   scripts/check.sh          full check (build + all tests)
-#   scripts/check.sh --quick  quick check (build + tests, no benchmark/fuzz)
+#   scripts/check.sh          full check (build + all tests + benchmark)
+#   scripts/check.sh --quick  quick check (build + tests, no benchmark)
 #
-# The quick/full split is a no-op until M6 adds the benchmark and fuzz test;
-# the flag exists now so the interface is stable.
+# The benchmark (M6) is skipped in quick mode so the fast loop stays fast;
+# the fuzz test is part of `swift test` and runs in both modes.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -24,5 +24,10 @@ swift build
 
 echo "== swift test =="
 swift test
+
+if [ "$QUICK" -eq 0 ]; then
+    echo "== benchmark (release) =="
+    swift run -c release CronBench
+fi
 
 echo "check.sh: OK"
